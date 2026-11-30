@@ -81,7 +81,7 @@ Um serviço FTP com autenticação fraca ou sem proteção contra tentativas rep
 
 **Evidência do cenário:**
 
-> [INSERIR AQUI UMA CAPTURA DE TELA DO AMBIENTE FTP OU DA DOCUMENTAÇÃO DO CENÁRIO]
+> ![Foto](images/FTP.jpg)
 
 ### Cenário 2 — Formulário Web (DVWA)
 
