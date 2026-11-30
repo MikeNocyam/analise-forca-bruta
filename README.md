@@ -191,7 +191,7 @@ As capturas de tela serão adicionadas nesta seção conforme o laboratório for
 
 ---
 
-**Autor:** [Seu nome ou nome de usuário do GitHub]
+**Autor:** MikeNocyam
 
 **Formação:** Cibersegurança — DIO
 
