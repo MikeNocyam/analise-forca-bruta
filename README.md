@@ -55,6 +55,9 @@ O Medusa é uma ferramenta utilizada em auditorias de segurança para avaliar me
 
 Seu uso deve ocorrer somente em ambientes próprios, controlados e com autorização.
 
+![Medusa](images/medusaicon.png)
+![Teste Medusa](images/01%20teste%20medusa.webp.png)
+![Versão Medusa](images/02-versao-medusa.webp.png)
 ---
 
 ## 🔍 Análise dos três cenários
