@@ -32,7 +32,7 @@ As análises são realizadas com finalidade educacional. Não são realizadas te
 | Metasploitable 2 | Ambiente intencionalmente vulnerável para estudos de segurança. |
 ![Metasploitable2](images/Metaspoitable-2.png)
 | DVWA | Aplicação Web vulnerável desenvolvida para fins educacionais. |
-![DVWA]()
+![DVWA](images/dvwa.png)
 | Wireshark | Ferramenta para captura e análise de tráfego de rede. |
 ![Wireshark]()
 ## 📚 Conceitos estudados
