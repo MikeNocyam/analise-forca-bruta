@@ -163,6 +163,19 @@ A enumeração de usuários também pode revelar informações que auxiliam um i
 
 **Evidência do cenário:**
 
+# Documentação do Serviço SMB (Server Message Block)
+
+## 1. Visão Geral e Objetivo
+Esta documentação descreve a arquitetura, os protocolos, os requisitos de rede, a segurança e os procedimentos operacionais de um serviço **SMB (Server Message Block)** — também conhecido historicamente como **CIFS** em implementações mais antigas.
+
+* **Finalidade:** Compartilhamento de arquivos, diretórios, impressoras e recursos de rede entre estações de trabalho, servidores e aplicações (muito comum em ambientes Windows, Linux via **Samba** e NAS).
+* **Premissa de Segurança:** Versões legadas do protocolo (SMBv1 e, em muitos cenários, SMBv2 sem assinatura/criptografia) apresentam falhas críticas de segurança. Em ambientes produtivos, deve-se exigir **SMBv3.1.1**, bloquear o **SMBv1** e evitar exposição direta na internet.
+
+> ⚠️ **Atenção:** Evite expor a porta `445/TCP` diretamente na internet. Sempre que possível, isole o acesso em VLAN corporativa, rede local ou VPN.
+
+## 2. Arquitetura do Cenário
+
+```text
 [Cliente Windows / Linux / Aplicação]
         │
         ├── Sessão SMB sobre TCP: 445/TCP (Direct Hosting)
@@ -171,11 +184,91 @@ A enumeração de usuários também pode revelar informações que auxiliam um i
         │
         ▼
 [Servidor SMB / NAS / Samba] ──► [Sistema de Arquivos / ZFS / NTFS / XFS]
+```
 
+### Componentes Principais
+1. **Servidor SMB:** Serviço responsável por autenticação (NTLM/Kerberos), negociação de dialeto, bloqueio de arquivos (locks) e controle de permissões.
+2. **Cliente SMB:** Sistemas operacionais, scripts, montagens automáticas (`fstab`, unidades mapeadas) ou conectores de backup.
+3. **Camada de Identidade e Acesso:** Diretório (ex.: Active Directory / LDAP) ou contas locais, além de ACLs de compartilhamento e de sistema de arquivos.
+4. **Camada de Rede:** Segmentação por VLAN, VPN site-to-site ou IPsec para tráfego entre sites.
+
+## 3. Portas, Dialetos e Recursos
+
+| Versão / Componente | Porta / Transporte | Criptografia / Segurança | Observações |
+| :--- | :--- | :--- | :--- |
+| **SMBv1 (CIFS)** | `445/TCP` (e legado `139/TCP` NetBIOS) | Fraca / sem suporte moderno | **Desativar obrigatoriamente** (vulnerabilidades históricas e baixa performance). |
+| **SMBv2** | `445/TCP` | Assinatura opcional/exigível | Introduziu melhorias de desempenho e *compound requests*. |
+| **SMBv3 / SMBv3.1.1** | `445/TCP` | AES-128/256 (criptografia e assinatura) | **Recomendado para produção**; suporta *SMB Direct* e *Multichannel*. |
+
+### Controle de Acesso em Duas Camadas
+* **Permissões de Compartilhamento (Share ACL):** Definem quem pode conectar ao recurso (`Leitura`, `Alteração`, `Controle Total`).
+* **Permissões do Sistema de Arquivos (NTFS / POSIX ACL):** Definem o acesso efetivo em pastas e arquivos.
+* **Regra prática:** A permissão final resulta da interseção mais restritiva entre compartilhamento e sistema de arquivos (com atenção especial a *Deny* e mapeamentos no Samba).
+
+## 4. Estrutura de Compartilhamentos e Pastas
+
+```text
+/srv/smb/
+├── dept_ti/          # Uso interno da equipe (acesso restrito por grupo)
+├── projetos/         # Arquivos colaborativos com auditoria de alterações
+├── ingestao_erp/     # Troca automatizada com sistemas internos
+└── quarentena/       # Revisão de arquivos suspeitos / bloqueados
+```
+
+### Boas Práticas de Segurança
+* **Bloqueio perimetral:** Nunca expor a porta `445/TCP` diretamente à internet; usar rede local, VLAN corporativa ou VPN.
+* **Assinatura e criptografia:** Exigir assinatura SMB (*SMB Signing*) e habilitar criptografia em compartilhamentos sensíveis.
+* **Princípio do menor privilégio:** Usar grupos de segurança (ex.: `GRP_SMB_PROJETOS_RW`, `GRP_SMB_PROJETOS_RO`) em vez de permissões individuais soltas.
+* **Higiene de credenciais:** Evitar senhas fixas em scripts; usar cofres de segredos ou contas de serviço isoladas.
+* **Proteção contra ransomware:** Aplicar *Snapshots* imutáveis/somente leitura, *Shadow Copies* e restrição de extensões/comportamento quando suportado.
+
+## 5. Fluxo Operacional (Montagem, Uso e Retenção)
+
+1. **Autenticação e Negociação:** O cliente conecta em `445/TCP`, negocia o dialeto SMB mais alto suportado e autentica.
+2. **Montagem / Acesso:** O recurso é mapeado (ex.: letra de unidade no Windows ou `mount -t cifs` no Linux) com credenciais válidas.
+3. **Operação de Arquivos:** Leitura, escrita concorrente com *oplocks/leases* e bloqueios de registro.
+4. **Backup e Retenção:** Rotinas incrementais/snapshots preservam versões anteriores e permitem restauração granular.
+
+## 6. Comandos e Configuração de Exemplo
+
+```bash
 # Linux (Ubuntu/Debian): montar compartilhamento SMBv3 com credenciais em arquivo
 sudo mount -t cifs //servidor-smb.local/projetos /mnt/projetos \
   -o credentials=/etc/smb-credentials,vers=3.1.1,seal,uid=1000,gid=1000
+```
 
+```ini
+# Exemplo conceitual de seção no smb.conf (Samba)
+[projetos]
+   path = /srv/smb/projetos
+   browseable = yes
+   read only = no
+   guest ok = no
+   smb encrypt = desired
+```
+
+## 7. Monitoramento, Logs e Auditoria
+
+* **Eventos a registrar:** data/hora, IP de origem, conta/usuário, compartilhamento acessado, operações (`CREATE`, `READ`, `WRITE`, `RENAME`, `DELETE`, `LOGON_FAIL`).
+* **Alertas:** tentativas repetidas de falha de autenticação, acessos fora do horário esperado, alterações em massa de arquivos ou saturação de disco/IOPS.
+* **Conformidade:** Manter rastreabilidade de acessos a dados sensíveis alinhada a políticas internas e à LGPD.
+
+## 8. Contingência e Troubleshooting Rápido
+
+* **Acesso negado (`Access Denied`):** Conferir tanto a ACL do compartilhamento quanto a ACL do sistema de arquivos (e no Samba, opções como `valid users`, `read only` e máscara de criação).
+* **Falha de conexão / timeout:** Validar bloqueio de `445/TCP` no firewall/host, resolução DNS e serviços SMB ativos.
+* **Conflito de bloqueio / arquivo travado:** Verificar sessões abertas e *handles* ativos no servidor antes de forçar reinício.
+* **Lentidão em transferências:** Checar latência de rede, negociação de versão (evitar fallback para SMBv1), antivírus em tempo real e gargalos de disco/IOPS.
+
+## 9. Template de Preenchimento do Seu Ambiente
+
+* **Nome do servidor / appliance:**
+* **Host / IP / FQDN:**
+* **Dialeto mínimo/máximo exigido:**
+* **Compartilhamentos e grupos de acesso:**
+* **VLAN / sub-rede / VPN permitida:**
+* **Política de snapshot, backup e retenção:**
+* **Responsável / equipe de suporte (on-call):**
 ---
 
 ## 🛡️ Recomendações gerais de segurança
