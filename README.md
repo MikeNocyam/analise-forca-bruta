@@ -24,6 +24,7 @@ As análises são realizadas com finalidade educacional. Não são realizadas te
 | Ferramenta | Finalidade |
 |---|---|
 | Kali Linux | Distribuição Linux voltada a estudos e auditorias de segurança. |
+![KaliLinux](images/Kalilinux.png)
 | VirtualBox | Software para criação e gerenciamento de máquinas virtuais. |
 | Medusa | Ferramenta de auditoria de autenticação que permite avaliar a resistência de serviços a tentativas de login. |
 | Metasploitable 2 | Ambiente intencionalmente vulnerável para estudos de segurança. |
