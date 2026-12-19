@@ -30,7 +30,7 @@ As análises são realizadas com finalidade educacional. Não são realizadas te
 | Medusa | Ferramenta de auditoria de autenticação que permite avaliar a resistência de serviços a tentativas de login. |
 ![medusa](images%20/medusaicon.png)
 | Metasploitable 2 | Ambiente intencionalmente vulnerável para estudos de segurança. |
-![Metasploitable2]()
+![Metasploitable2](images/Metaspoitable-2.png)
 | DVWA | Aplicação Web vulnerável desenvolvida para fins educacionais. |
 ![DVWA]()
 | Wireshark | Ferramenta para captura e análise de tráfego de rede. |
