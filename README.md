@@ -109,7 +109,7 @@ Formulários de login podem estar sujeitos a tentativas repetidas de autenticaç
 
 **Evidência do cenário:**
 
-> [INSERIR AQUI UMA CAPTURA DE TELA DA INTERFACE DO DVWA OU DA ANÁLISE DOCUMENTADA]
+![DVWA](images/dvwa.png)
 
 ### Cenário 3 — Serviço SMB
 
