@@ -28,6 +28,7 @@ As análises são realizadas com finalidade educacional. Não são realizadas te
 | VirtualBox | Software para criação e gerenciamento de máquinas virtuais. |
 ![MaquinaVirtual](images/MaquinaVirtual.png)
 | Medusa | Ferramenta de auditoria de autenticação que permite avaliar a resistência de serviços a tentativas de login. |
+![medusa](images/medusaicon.png)
 | Metasploitable 2 | Ambiente intencionalmente vulnerável para estudos de segurança. |
 | DVWA | Aplicação Web vulnerável desenvolvida para fins educacionais. |
 | Wireshark | Ferramenta para captura e análise de tráfego de rede. |
