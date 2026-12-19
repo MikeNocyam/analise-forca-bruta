@@ -34,7 +34,7 @@ As análises são realizadas com finalidade educacional. Não são realizadas te
 | DVWA | Aplicação Web vulnerável desenvolvida para fins educacionais. |
 ![DVWA](images/dvwa.png)
 | Wireshark | Ferramenta para captura e análise de tráfego de rede. |
-![Wireshark]()
+![Wireshark](images/wireshark.png)
 ## 📚 Conceitos estudados
 
 ### 1. Ataque de força bruta
