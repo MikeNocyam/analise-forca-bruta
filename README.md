@@ -82,6 +82,27 @@ Um serviço FTP com autenticação fraca ou sem proteção contra tentativas rep
 **Evidência do cenário:**
 
 ![Mapa mental sobre FTP](images/Mapa%20Mental-%20FTP.jpg)
+
+## Arquitetura do Cenário
+
+```text
+[Cliente / Aplicação / ERP]
+        │
+        ├── Canal de Controle: TCP 21 (FTP/FTPS) ou TCP 22 (SFTP)
+        ▼
+[Firewall / DMZ / NAT]
+        │
+        ├── Canal de Dados (Modo Passivo): TCP [50000-51000]
+        ▼
+[Servidor FTP / SFTP] ──► [Armazenamento / Volume / Object Storage]
+```
+
+## Estrutura de Pastas
+
+```bash
+mkdir -p /srv/sftp/parceiro_a/{inbox,outbox,archive}
+chmod 600 ~/.ssh/authorized_keys
+```
 ### Cenário 2 — Formulário Web (DVWA)
 
 **O que é DVWA?**
