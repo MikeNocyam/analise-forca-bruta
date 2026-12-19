@@ -163,7 +163,18 @@ A enumeração de usuários também pode revelar informações que auxiliam um i
 
 **Evidência do cenário:**
 
-> [INSERIR AQUI UMA CAPTURA DE TELA DA CONFIGURAÇÃO DO LABORATÓRIO OU DA ANÁLISE DOCUMENTADA]
+[Cliente Windows / Linux / Aplicação]
+        │
+        ├── Sessão SMB sobre TCP: 445/TCP (Direct Hosting)
+        ▼
+[Firewall / VLAN / VPN Interna]
+        │
+        ▼
+[Servidor SMB / NAS / Samba] ──► [Sistema de Arquivos / ZFS / NTFS / XFS]
+
+# Linux (Ubuntu/Debian): montar compartilhamento SMBv3 com credenciais em arquivo
+sudo mount -t cifs //servidor-smb.local/projetos /mnt/projetos \
+  -o credentials=/etc/smb-credentials,vers=3.1.1,seal,uid=1000,gid=1000
 
 ---
 
